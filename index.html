@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Stade d'Honneur d'Oujda — Billetterie 3D</title>
+  </head>
+  <body>
+    <div id="stage"></div>
+
+    <div id="loading">
+      <div class="spin"></div>
+      <p>Construction du stade…</p>
+    </div>
+
+    <div id="labels"></div>
+    <div id="tooltip" hidden></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <strong>STADE D'HONNEUR</strong>
+        <span>Oujda · Billetterie</span>
+      </div>
+      <div class="fixture">
+        <div class="teams">
+          <i style="--c: #1f7a4d"></i><b id="fx-home">—</b>
+          <em>v</em>
+          <i style="--c: #2bb3e0"></i><b id="fx-away">—</b>
+        </div>
+        <div class="when" id="fx-when">—</div>
+      </div>
+    </header>
+
+    <div class="demo-note">
+      Démonstration — noms de tribunes, prix et disponibilité <b>fictifs</b>. Géométrie
+      estimée à partir des photos aériennes et du satellite.
+    </div>
+
+    <!-- Attribution exigee par la licence ODbL des donnees OpenStreetMap -->
+    <div class="osm-credit">
+      Quartier d'après
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+         >© les contributeurs OpenStreetMap</a>
+    </div>
+
+    <div class="hud-left">
+      <button id="btn-back" class="back" hidden>‹ <span id="back-label">Tous les secteurs</span></button>
+      <div class="info">
+        <div id="big" class="big">22</div>
+        <div class="meta">
+          <div id="line1">SECTEURS</div>
+          <div id="line2">Cliquez un secteur pour l'explorer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right" id="hud-right" hidden>
+      <div class="viewlabel" id="viewlabel"></div>
+      <button class="buy" id="btn-buy">
+        <span>ACHETER CE SIÈGE</span><b id="buy-price">—</b>
+      </button>
+    </div>
+
+    <button id="btn-list" class="listbtn">▦ Liste des secteurs</button>
+    <aside id="panel" class="panel" hidden>
+      <header>
+        <h3>Secteurs</h3>
+        <button id="panel-close">✕</button>
+      </header>
+      <div id="panel-body"></div>
+    </aside>
+
+    <div class="hint" id="hint">Glissez pour tourner · molette pour zoomer</div>
+
+    <div id="ticket" class="ticket" hidden>
+      <div class="ticket-card">
+        <div class="tk-top">
+          <span>DÉMO — AUCUN PAIEMENT RÉEL</span>
+          <button id="tk-close">✕</button>
+        </div>
+        <h2>Billet réservé</h2>
+        <div class="tk-grid">
+          <div><label>Match</label><b id="tk-match">—</b></div>
+          <div><label>Date</label><b id="tk-date">—</b></div>
+          <div><label>Tribune</label><b id="tk-stand">—</b></div>
+          <div><label>Secteur</label><b id="tk-section">—</b></div>
+          <div><label>Rang</label><b id="tk-row">—</b></div>
+          <div><label>Siège</label><b id="tk-seat">—</b></div>
+        </div>
+        <div class="tk-price"><span>Total</span><b id="tk-price">—</b></div>
+        <div class="tk-code" id="tk-code"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
