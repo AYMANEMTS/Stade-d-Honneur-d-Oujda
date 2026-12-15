@@ -13,13 +13,18 @@
       <p>Construction du stade…</p>
     </div>
 
+    <div class="lbox top" aria-hidden="true"></div>
+    <div class="lbox bot" aria-hidden="true"></div>
     <div id="labels"></div>
     <div id="tooltip" hidden></div>
 
     <header class="topbar">
       <div class="brand">
-        <strong>STADE D'HONNEUR</strong>
-        <span>Oujda · Billetterie</span>
+        <img class="crest" src="/mco-logo.svg" alt="Mouloudia Club d'Oujda" />
+        <div>
+          <strong>STADE D'HONNEUR</strong>
+          <span>Oujda · Billetterie</span>
+        </div>
       </div>
       <div class="fixture">
         <div class="teams">
@@ -36,6 +41,7 @@
       estimée à partir des photos aériennes et du satellite.
     </div>
 
+
     <!-- Attribution exigee par la licence ODbL des donnees OpenStreetMap -->
     <div class="osm-credit">
       Quartier d'après
@@ -44,7 +50,16 @@
     </div>
 
     <div class="hud-left">
-      <button id="btn-back" class="back" hidden>‹ <span id="back-label">Tous les secteurs</span></button>
+      <nav class="navbtns">
+        <button id="btn-back" class="back" hidden title="Revenir en arrière (Échap)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <span>Retour</span><small id="back-label">Tous les secteurs</small>
+        </button>
+        <button id="btn-home" class="back home" hidden title="Revenir à la vue du stade">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9" /></svg>
+          <span>Vue du stade</span>
+        </button>
+      </nav>
       <div class="info">
         <div id="big" class="big">22</div>
         <div class="meta">
@@ -62,7 +77,8 @@
     </div>
 
     <button id="btn-list" class="listbtn">▦ Liste des secteurs</button>
-    <aside id="panel" class="panel" hidden>
+    <button id="btn-hd" class="listbtn hdbtn" title="Qualité d'image : HD (reflets, halos) ou Performance">HD</button>
+    <button id="btn-day" class="listbtn daybtn" title="Passer de jour (fin d'après-midi) à nuit (projecteurs)">☀ Jour</button>    <aside id="panel" class="panel" hidden>
       <header>
         <h3>Secteurs</h3>
         <button id="panel-close">✕</button>
@@ -72,13 +88,25 @@
 
     <div class="hint" id="hint">Glissez pour tourner · molette pour zoomer</div>
 
+    <!-- broadcast-style banner shown while the camera flies to a section / seat -->
+    <div id="stinger" class="stinger" aria-live="polite">
+      <img src="/mco-logo.svg" alt="" />
+      <div><small id="st-kicker">Secteur</small><b id="st-title">—</b></div>
+    </div>
+
     <div id="ticket" class="ticket" hidden>
+      <div class="confetti" id="confetti"></div>
       <div class="ticket-card">
+        <img class="tk-watermark" src="/mco-logo.svg" alt="" />
         <div class="tk-top">
           <span>DÉMO — AUCUN PAIEMENT RÉEL</span>
           <button id="tk-close">✕</button>
         </div>
-        <h2>Billet réservé</h2>
+        <div class="tk-head">
+          <img class="tk-crest" src="/mco-logo.svg" alt="Mouloudia Club d'Oujda" />
+          <h2>Billet réservé</h2>
+          <div class="tk-stamp">RÉSERVÉ</div>
+        </div>
         <div class="tk-grid">
           <div><label>Match</label><b id="tk-match">—</b></div>
           <div><label>Date</label><b id="tk-date">—</b></div>

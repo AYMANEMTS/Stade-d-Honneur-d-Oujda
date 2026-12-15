@@ -28,3 +28,9 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+/tools/
+
+# Blender auto-backups and local Claude settings
+*.blend1
+.claude/

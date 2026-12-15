@@ -28,11 +28,13 @@ export class ViewController {
     this.orbit.maxDistance = 420;
     this.orbit.maxPolarAngle = 88 * DEG;
     this.orbit.minPolarAngle = 8 * DEG;
-    this.orbit.autoRotate = true;
+    this.orbit.autoRotate = false;
     this.orbit.autoRotateSpeed = 0.22;
     this.orbit.addEventListener('start', () => {
       this.orbit.autoRotate = false;
+      this.sway = null;
     });
+    this.sway = null;
 
     this.tween = null;
     this._tmpA = new THREE.Vector3();
@@ -111,16 +113,56 @@ export class ViewController {
     this.tween.t = this.tween.duration;
   }
 
+  /** the drone angle of the club's aerial photo: over the corner of the
+   *  Laterale and Virage Sud, the covered Tribune d'Honneur on the left */
+  overviewPose(radius) {
+    return {
+      pos: new THREE.Vector3(radius * 1.05, radius * 0.92, -radius * 1.15),
+      target: new THREE.Vector3(-4, 0, 6),
+    };
+  }
+
+  _overviewDone() {
+    this.orbit.enabled = true;
+    this.orbit.minDistance = 90;
+    this.orbit.maxDistance = 520;
+    // no idle spin: a still camera gets the supersampled sharp frame
+    this.orbit.autoRotate = false;
+  }
+
   toOverview(radius) {
     this.mode = 'overview';
     this.seat = null;
-    const pos = new THREE.Vector3(radius * 1.25, radius * 0.95, radius * 1.35);
-    this.flyTo(pos, new THREE.Vector3(0, 0, 0), 1.6, 0.25, () => {
-      this.orbit.enabled = true;
-      this.orbit.minDistance = 90;
-      this.orbit.maxDistance = 520;
-      this.orbit.autoRotate = true;
-    });
+    this.sway = null;
+    const { pos, target } = this.overviewPose(radius);
+    this.flyTo(pos, target, 2.1, 0.25, () => this._overviewDone());
+  }
+
+  /**
+   * Opening shot, like a broadcast drone: start far out and high over the
+   * city, spiral down around the bowl and settle on the overview angle.
+   * Any click, drag or the space bar ends it straight away.
+   */
+  intro(radius, duration = 7.5) {
+    this.mode = 'overview';
+    this.seat = null;
+    const { pos, target } = this.overviewPose(radius);
+    const endA = Math.atan2(pos.z - target.z, pos.x - target.x);
+    const endR = Math.hypot(pos.x - target.x, pos.z - target.z);
+    this.orbit.enabled = false;
+    this.orbit.autoRotate = false;
+    const stop = () => { if (this.tween && this.tween.spiral) this.skipFlight(); };
+    this.tween = {
+      spiral: true, t: 0, duration, target: target.clone(),
+      a0: endA + 200 * DEG, a1: endA,
+      r0: endR * 3.4, r1: endR,
+      h0: pos.y * 3.1, h1: pos.y,
+      onDone: () => {
+        this.dom.removeEventListener('pointerdown', stop);
+        this._overviewDone();
+      },
+    };
+    this.dom.addEventListener('pointerdown', stop);
   }
 
   /** Look at one section from outside and above it. */
@@ -141,11 +183,15 @@ export class ViewController {
       c.z - n.z * dist * Math.cos(a)
     );
     const look = c.clone();
-    this.flyTo(pos, look, 1.5, 0.3, () => {
+    this.sway = null;
+    this.flyTo(pos, look, 2.0, 0.3, () => {
       this.orbit.enabled = true;
       this.orbit.minDistance = 18;
       this.orbit.maxDistance = 140;
       this.orbit.autoRotate = false;
+      // a slow left-right drift around the block, like the video's camera,
+      // until the user grabs the view
+      this.sway = { t: 0, last: 0 };
     });
   }
 
@@ -164,12 +210,32 @@ export class ViewController {
 
     const look = eye.clone().add(dir.clone().multiplyScalar(30));
     look.y = seat.eyeY - 3;
-    this.flyTo(eye, look, 1.7, 0.22, () => {
+    this.sway = null;
+    this.flyTo(eye, look, 2.0, 0.22, () => {
       this.orbit.enabled = false;
     });
   }
 
   update(dt) {
+    if (this.tween && this.tween.spiral) {
+      const tw = this.tween;
+      tw.t = Math.min(tw.duration, tw.t + dt);
+      const u = tw.t / tw.duration;
+      // fast start, long gentle landing
+      const k = 1 - Math.pow(1 - u, 3);
+      const a = tw.a0 + (tw.a1 - tw.a0) * k;
+      const r = tw.r0 + (tw.r1 - tw.r0) * k;
+      const h = tw.h0 + (tw.h1 - tw.h0) * easeInOut(u);
+      this.camera.position.set(tw.target.x + Math.cos(a) * r, h, tw.target.z + Math.sin(a) * r);
+      this.orbit.target.copy(tw.target);
+      this.camera.lookAt(tw.target);
+      if (tw.t >= tw.duration) {
+        const done = tw.onDone;
+        this.tween = null;
+        done && done();
+      }
+      return;
+    }
     if (this.tween) {
       const tw = this.tween;
       tw.t = Math.min(tw.duration, tw.t + dt);
@@ -200,6 +266,18 @@ export class ViewController {
       this.camera.position.set(this.seat.x, this.seat.eyeY, this.seat.z);
       this.camera.lookAt(this.camera.position.clone().add(dir));
       return;
+    }
+
+    if (this.sway && this.mode === 'section') {
+      // +-10 degrees around the section, one swing every ~25 s
+      const s = this.sway;
+      s.t += dt;
+      const ang = 10 * DEG * Math.sin(s.t * 0.25) * Math.min(1, s.t / 3);
+      const d = ang - s.last;
+      s.last = ang;
+      const off = this._tmpA.copy(this.camera.position).sub(this.orbit.target);
+      off.applyAxisAngle(THREE.Object3D.DEFAULT_UP, d);
+      this.camera.position.copy(this.orbit.target).add(off);
     }
 
     if (this.orbit.enabled) this.orbit.update();

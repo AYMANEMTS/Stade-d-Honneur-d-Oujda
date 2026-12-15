@@ -3,7 +3,7 @@
  * =========================================================================
  * Corrigé d'après la visite vidéo du stade (media/…AQOHhDiD….mp4, 50 s) :
  *
- *  - sièges VERTS partout, lettres « OUJDA » en sièges NOIRS
+ *  - sièges VERTS partout, lettres « OUJDA » en sièges BLEU MARINE (rénovation)
  *  - « OUJDA » sur TROIS tribunes : latérale + les deux virages
  *  - la tribune d'honneur (couverte) n'a pas de mosaïque : elle contient
  *    la presse, les loges vitrées, le VIP et le premium
@@ -27,8 +27,12 @@ export const C = {
   seatGreen: 0x1d7a46,
   seatGreenDark: 0x176038,
   seatBlack: 0x16191c,
+  // the renovated stands spell OUJDA in navy seats (2024 photos)
+  seatNavy: 0x262c5e,
   seatWhite: 0xe4e8e6,
-  seatVip: 0x0e5f4e,
+  /** VIP : fauteuils rembourres bordeaux, pour que le bloc central se detache */
+  seatVip: 0x8e1b28,
+  seatCream: 0xe6d6b4,
   concrete: 0x8d8778,
   stepTerracotta: 0xa96a4a,
   stairGreen: 0x2f9a52,
@@ -100,8 +104,15 @@ export const OUJDA = {
           id: 'presse', name: 'Presse & Protocole',
           color: C.seatWhite, price: 250, desk: true,
         },
+        /* loge presidentielle : la section du milieu, sous son auvent,
+           fauteuils cuir creme (voir buildVipBox dans props.js) */
         {
-          from: 5, to: 14, sections: [2, 3, 4],
+          from: 5, to: 14, sections: [3],
+          id: 'presidentielle', name: 'Tribune Présidentielle',
+          color: C.seatCream, price: 1200, padded: true,
+        },
+        {
+          from: 5, to: 14, sections: [2, 4],
           id: 'vip', name: 'VIP',
           color: C.seatVip, price: 600, padded: true,
         },
@@ -128,7 +139,7 @@ export const OUJDA = {
       sections: 5,
       color: C.seatGreen,
       price: 150,
-      mosaic: { text: 'OUJDA', rowFrom: 0.3, rowTo: 0.84, color: C.seatBlack },
+      mosaic: { text: 'OUJDA', rowFrom: 0.3, rowTo: 0.84, color: C.seatNavy },
     },
 
     /* ---------------- VIRAGE NORD — « OUJDA » ------------------------- */
@@ -144,7 +155,7 @@ export const OUJDA = {
       sections: 6,
       color: C.seatGreen,
       price: 80,
-      mosaic: { text: 'OUJDA', rowFrom: 0.32, rowTo: 0.82, color: C.seatBlack },
+      mosaic: { text: 'OUJDA', rowFrom: 0.32, rowTo: 0.82, color: C.seatNavy },
     },
 
     /* ---------------- VIRAGE SUD — « OUJDA » -------------------------- */
@@ -160,7 +171,7 @@ export const OUJDA = {
       sections: 6,
       color: C.seatGreen,
       price: 80,
-      mosaic: { text: 'OUJDA', rowFrom: 0.32, rowTo: 0.82, color: C.seatBlack },
+      mosaic: { text: 'OUJDA', rowFrom: 0.32, rowTo: 0.82, color: C.seatNavy },
     },
   ],
 
